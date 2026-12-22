@@ -1,0 +1,26 @@
+appId: com.rapidbrowser.app
+productName: Rapid Browser
+directories: { output: dist, buildResources: build }
+files: [out/**, package.json, '!**/*.map']
+extraResources: [{ from: resources, to: lists }]
+asar: true
+electronLanguages: [en-US, bn]
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableCookieEncryption: true
+  enableEmbeddedAsarIntegrityValidation: true
+win: { target: [{ target: nsis, arch: [x64] }], icon: build/icon.png }
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  deleteAppDataOnUninstall: false
+  include: build/installer.nsh
+  artifactName: Rapid-Browser-Setup-${version}.${ext}
+# Auto update: the installed app looks for new versions in this repository's GitHub releases.
+# The repository must be public, or installed copies cannot read its releases.
+publish: { provider: github, owner: mdzarifuddin, repo: Rapid-Browser, releaseType: release }

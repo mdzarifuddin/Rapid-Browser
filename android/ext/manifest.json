@@ -1,0 +1,9 @@
+{
+  "manifest_version": 2,
+  "name": "Rapid",
+  "version": "0.1.0",
+  "browser_specific_settings": { "gecko": { "id": "rapid@rapid.browser" } },
+  "permissions": ["<all_urls>", "webRequest", "webRequestBlocking", "webRequestFilterResponse", "nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"],
+  "content_security_policy": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'",
+  "background": { "page": "background.html" }
+}

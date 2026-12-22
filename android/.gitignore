@@ -1,0 +1,9 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.jks
+key.properties
+app/src/main/assets/rapid/
+app/src/main/assets/known-sites.txt
+app/src/main/assets/geoip

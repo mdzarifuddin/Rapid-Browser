@@ -1,0 +1,1 @@
+{ "name": "adm-zip", "version": "1.0.0", "description": "Small safe replacement for the one adm-zip call that electron-chrome-web-store makes", "main": "index.js", "license": "MIT" }
