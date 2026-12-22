@@ -2,10 +2,25 @@
 
 A browser for Windows (Chromium, Electron 45) and Android (GeckoView, the Firefox engine) with built-in ad blocking, adult-site blocking, a VPN, a download manager and separate profiles.
 
-- Windows: `dist/Rapid-Browser-Setup-0.1.0.exe`
-- Android 8 or newer, 64-bit ARM: `dist/Rapid-Browser-0.1.0-android.apk`. See [Android](#android).
+Download from the releases page: https://github.com/mdzarifuddin/Rapid-Browser/releases
+- Windows: `Rapid-Browser-Setup-<version>.exe`
+- Android 8 or newer, 64-bit ARM: `Rapid-Browser-<version>-android.apk`. See [Android](#android).
 
-Last updated: 22 December 2026, version 0.1.0. Source and releases: https://github.com/mdzarifuddin/Rapid-Browser
+Both apps update themselves from those releases.
+
+Last updated: 22 December 2026, version 0.1.1.
+
+## What is new in 0.1.1
+- Automatic updates for Windows and Android, with a note at the top right.
+- Every start is fresh: last time's tabs do not come back unless you turn that on.
+- VPN over Tor can change country every 5 minutes, or stay fixed.
+- Print preview like Chrome's.
+- "Add to Chrome" works on the Chrome Web Store itself; store extensions update by themselves.
+- Profile backup and restore, and bookmarks and passwords to and from other browsers.
+- Pop-ups that sites open by themselves are closed unseen, and a list of 49,000 more annoyance rules (newsletters, cookie notices, chat boxes).
+- Text can be selected, copied and right-clicked on every site.
+- Drop a link on the bookmarks bar or the star to bookmark it.
+- Pages start loading sooner; picture blur is off by default.
 
 ## What is done (Windows)
 
@@ -21,6 +36,12 @@ Last updated: 22 December 2026, version 0.1.0. Source and releases: https://gith
 - **Naked pictures and videos can be blurred** by a model that runs on this PC. It is **off by default** (pages load faster without it); turn it on in Settings, Family protection. Turning it on needs no PIN; turning it off or copying blurred pictures does.
 - **Trust sign** in the address bar: green shield for well-known sites, lock for other encrypted sites, red warning for look-alike or unencrypted ones.
 - HTTPS first, tracking codes removed from links, permission questions per site, encrypted cookies, sandboxed pages, no Node access from pages, hardened app file.
+
+### Pop-ups and copying
+- **Pop-ups a site opens by itself** (newsletter, sign-up, offers, "allow notifications") are hidden before they are drawn, and the site's own close button is pressed behind the scenes, so the page carries on as if you had closed it. Scrolling is unlocked again if the site locked it. Boxes you open yourself, sign-in boxes, captchas and boxes with no close button are left alone. Settings, Ads and privacy, **Close pop-ups that sites open by themselves** turns it off. It follows the shield, so a site with ads allowed also keeps its pop-ups.
+- Fanboy's Annoyance List is added to the ad rules: cookie notices, newsletter boxes, chat and social widgets.
+- **Text on any site can be selected, copied and right-clicked**, even where the site blocks it. The site's copy, selection and right-click blockers are skipped on ordinary text, and copying gives the text itself, not an added "Read more at…". Typing fields and web apps that handle copying themselves (Google Docs, Drive, Gmail, Figma, Notion, Office, Slack, Discord and similar) are left as they are.
+- Sites that require an account (they send you to their sign-in page) still need one; Rapid does not get around sign-ins.
 
 ### Passwords and permissions
 - Rapid offers to save a sign-in after it worked, then fills it in and signs in by itself (once per site after each start, so a wrong password does not loop).
@@ -101,9 +122,11 @@ Last updated: 22 December 2026, version 0.1.0. Source and releases: https://gith
 - A WireGuard file, skipping sponsored parts, volume remembered per site, pinch zoom, downloading a whole playlist to the end (the choices are shown correctly).
 - How many nude pictures the blur misses, and signing in with real accounts.
 
+### Updates inside the app
+- Rapid checks the same GitHub releases 20 seconds after it starts and every 4 hours, downloads the new APK in the background and checks it is the same app, a newer version and signed with the same key. A note at the top right offers **Install** or **Later**; Settings has **Check for updates**. Android itself always shows its install screen, and the first time asks to allow Rapid to install apps. This has not been tried yet, because no newer release exists so far.
+
 ### Not possible or not done
 - Not in the Play Store; Android asks before installing from a file.
-- **Updates inside the app**: Rapid checks the same GitHub releases 20 seconds after it starts and every 4 hours, downloads the new APK in the background and checks it is the same app, a newer version and signed with the same key. A note at the top right offers **Install** or **Later**; Settings has **Check for updates**. Android itself always shows its install screen, and the first time asks to allow Rapid to install apps. This has not been tried yet, because no newer release exists so far.
 - YouTube sometimes asks to "confirm you're not a bot", mostly with a VPN on.
 
 ### Building it
@@ -135,21 +158,22 @@ Last updated: 22 December 2026, version 0.1.0. Source and releases: https://gith
 - `npm run dist`: create the Windows installer in `dist/`
 - `npm run release`: publishes one GitHub release `v<version>` with the Windows installer (its `.blockmap` and `latest.yml` included) and `Rapid-Browser-<version>-android.apk`, so both apps update themselves. Raise `version` in `package.json` first; the Android version follows it. Needs a `GH_TOKEN` environment variable with a token that can write to the repository, and the Android signing key in `.rapid-android`; it builds the APK first and publishes nothing if that fails.
 - `node tests/e2e/update.mjs`: checks the update note with a pretend version
-- `node tests/e2e/print.mjs`, `backup.mjs`, `droplink.mjs`, `vpnrotate.mjs` and `webstore.mjs`: print preview, backup and restore, dropping links, VPN country changes and installing from the store (the last two need internet)
+- `node tests/e2e/print.mjs`, `backup.mjs`, `droplink.mjs`, `popups.mjs`, `copytext.mjs`, `vpnrotate.mjs` and `webstore.mjs`: print preview, backup and restore, dropping links, pop-up closing, copying text, VPN country changes and installing from the store (the last two need internet)
 
 ## Layout
 - `src/main`: windows, tabs, profiles, blocking (`protection.ts`), `vpn.ts`, `downloads.ts`, `video.ts`, `passwords.ts`, `updater.ts`, `print.ts`, `backup.ts`, PIN, extensions
-- `src/preload/page.ts`: runs isolated in each page: blur, ad hiding, sponsor skipping, video button, translation
+- `src/preload/page.ts` and `parts.ts`: run isolated in each page: blur, ad hiding, pop-up closing, copy unblocking, print button, sponsor skipping, video button, translation
 - `src/renderer`: toolbar, settings and other built-in pages, and the picture classifier
 - `src/shared`: rules with no Electron code, unit tested
-- `android`: the Android app; `android/ext` holds the part that runs in pages
+- `android`: the Android app (`Updater.kt` for its updates); `android/ext` holds the part that runs in pages
+- `scripts/release.mjs`: builds and publishes a release for both apps
 - `resources`: bundled lists and VPN programs
 - `vendor/unzip`: small replacement for `adm-zip`, which has known security holes
 - `build/logo.svg`: the logo; `build/icon.png` is drawn from it
 
 ## Before selling or publishing
 - SponsorBlock data is CC BY-NC-SA 4.0: non-commercial use only without permission.
-- EasyList and uBlock filters are GPL/CC BY-SA. Known sites: Majestic Million, CC BY 3.0.
+- EasyList, Fanboy's Annoyance List and uBlock filters are GPL/CC BY-SA. Known sites: Majestic Million, CC BY 3.0.
 - Adult lists: StevenBlack/hosts and 4skinSkywalker (MIT), Bon-Appetit/porn-domains (CC BY-SA 4.0, so `adult-extra.txt` is too).
 - Tor (BSD) and wireproxy (ISC) ship with the app; their licences are in `resources/vpn`. "Tor" is a trademark of the Tor Project, which does not endorse this app.
 - yt-dlp and FFmpeg (GPL build) are fetched on first use from their official GitHub releases and checked before running.
