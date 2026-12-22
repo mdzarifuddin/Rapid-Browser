@@ -42,6 +42,7 @@ class App : Application() {
         Vpn.start()
         Engine.start(this)
         Downloads.start()
+        Updater.start()
         registerReceiver(object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { Vault.lock() } }, IntentFilter(Intent.ACTION_SCREEN_OFF))
     }
 

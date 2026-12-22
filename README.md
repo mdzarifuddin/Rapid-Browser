@@ -5,7 +5,7 @@ A browser for Windows (Chromium, Electron 45) and Android (GeckoView, the Firefo
 - Windows: `dist/Rapid-Browser-Setup-0.1.0.exe`
 - Android 8 or newer, 64-bit ARM: `dist/Rapid-Browser-0.1.0-android.apk`. See [Android](#android).
 
-Last updated: 22 December 2026, version 0.1.0.
+Last updated: 22 December 2026, version 0.1.0. Source and releases: https://github.com/mdzarifuddin/Rapid-Browser
 
 ## What is done (Windows)
 
@@ -47,6 +47,7 @@ Last updated: 22 December 2026, version 0.1.0.
 - Rapid looks for a new version 20 seconds after it starts and then every 4 hours, and downloads it in the background.
 - When the download is done, a small note appears at the top right of each window: **Restart now**, **Later** or the X. A closed note does not come back for that version. If you don't restart, the new version is installed the next time Rapid closes.
 - Settings, About shows the version and has **Check for updates**.
+- New versions come from the GitHub releases of `mdzarifuddin/Rapid-Browser`, which must stay public. The copy installed before auto update existed (the first 0.1.0) has no updater: install the next version once by hand.
 
 ### Backup and moving
 - Settings, **Backup and move**: one file with the profile's bookmarks, history, saved passwords, site permissions, extension list and settings, locked with a password you choose (scrypt and AES-256-GCM). Restore it on this or another PC: it adds to what is there and deletes nothing, and extensions download again from the store. Site sign-ins (cookies) are not included.
@@ -101,7 +102,8 @@ Last updated: 22 December 2026, version 0.1.0.
 - How many nude pictures the blur misses, and signing in with real accounts.
 
 ### Not possible or not done
-- Not in the Play Store; Android asks before installing from a file. No automatic app updates.
+- Not in the Play Store; Android asks before installing from a file.
+- **Updates inside the app**: Rapid checks the same GitHub releases 20 seconds after it starts and every 4 hours, downloads the new APK in the background and checks it is the same app, a newer version and signed with the same key. A note at the top right offers **Install** or **Later**; Settings has **Check for updates**. Android itself always shows its install screen, and the first time asks to allow Rapid to install apps. This has not been tried yet, because no newer release exists so far.
 - YouTube sometimes asks to "confirm you're not a bot", mostly with a VPN on.
 
 ### Building it
@@ -110,7 +112,6 @@ Last updated: 22 December 2026, version 0.1.0.
 
 ## What is not done (Windows)
 - **Code signing.** Windows SmartScreen warns when the installer runs, until a paid certificate is added.
-- **Update source not set yet.** In `electron-builder.yml`, change `owner: YOUR_GITHUB_NAME` (and `repo` if needed) to a public GitHub repository. Until then, installed copies cannot find updates.
 - **Netflix, Spotify and other protected (DRM) playback**, which needs a Google Widevine licence. Such video cannot be downloaded either.
 - Live password sync between PCs (a backup file moves them instead), a phishing site list, and third-party cookie blocking.
 
@@ -132,7 +133,7 @@ Last updated: 22 December 2026, version 0.1.0.
 - `node scripts/update-lists.mjs`: refresh the block lists shipped with the app
 - `node tests/e2e/memory.mjs`: measure memory use
 - `npm run dist`: create the Windows installer in `dist/`
-- `npm run release`: create the installer and upload it as a GitHub release, so installed copies update themselves. Needs a `GH_TOKEN` environment variable with a token that can write to the repository. Raise `version` in `package.json` first. Uploading `Rapid-Browser-Setup-x.y.z.exe`, its `.blockmap` and `latest.yml` from `dist/` to a release by hand also works.
+- `npm run release`: publishes one GitHub release `v<version>` with the Windows installer (its `.blockmap` and `latest.yml` included) and `Rapid-Browser-<version>-android.apk`, so both apps update themselves. Raise `version` in `package.json` first; the Android version follows it. Needs a `GH_TOKEN` environment variable with a token that can write to the repository, and the Android signing key in `.rapid-android`; it builds the APK first and publishes nothing if that fails.
 - `node tests/e2e/update.mjs`: checks the update note with a pretend version
 - `node tests/e2e/print.mjs`, `backup.mjs`, `droplink.mjs`, `vpnrotate.mjs` and `webstore.mjs`: print preview, backup and restore, dropping links, VPN country changes and installing from the store (the last two need internet)
 

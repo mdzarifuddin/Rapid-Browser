@@ -7,6 +7,9 @@ plugins {
 // The signing key stays on this PC, outside the project. Without it the build is signed with the debug key.
 val key = Properties().apply { File(System.getProperty("user.home"), ".rapid-android/key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
 
+// The same version as the Windows app, from package.json, so one release carries both.
+val appVersion = Regex("\"version\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+)\"").find(rootDir.resolve("../package.json").readText())!!.groupValues[1]
+
 // -Pemulator builds for the emulator on a PC instead of for phones.
 val abi = if (project.hasProperty("emulator")) "x86_64" else "arm64-v8a"
 
@@ -17,8 +20,8 @@ android {
         applicationId = "com.rapid.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersion.split(".").map { it.toInt() }.let { (a, b, c) -> a * 10000 + b * 100 + c }
+        versionName = appVersion
         ndk { abiFilters += abi }
     }
     signingConfigs { if (key.isNotEmpty()) create("own") { storeFile = File(key.getProperty("file")); storePassword = key.getProperty("password"); keyAlias = key.getProperty("alias"); keyPassword = key.getProperty("password") } }

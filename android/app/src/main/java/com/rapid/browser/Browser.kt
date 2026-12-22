@@ -124,6 +124,7 @@ object Stage { var view: GeckoView? = null
             if (Ui.typing && t != null) { BackHandler { Ui.typing = false }; Typing(t) }
             for (p in Ui.pages.toList()) androidx.compose.runtime.key(p) { BackHandler { Ui.pages.remove(p) }; Box(Modifier.fillMaxSize().background(P.ground).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}.systemBarsPadding().imePadding()) { PageOf(p) } }
             Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = if (Ui.pages.isEmpty()) 56.dp else 0.dp), Alignment.BottomCenter) { if (!full) Notice() }
+            if (!full) Box(Modifier.fillMaxSize().statusBarsPadding(), Alignment.TopEnd) { UpdateNote() }
         }
         Sheets(t); Questions()
     }

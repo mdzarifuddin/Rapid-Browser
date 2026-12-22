@@ -236,6 +236,20 @@ fun iconOf(n: String) = drawn.getOrPut(n) { ImageVector.Builder(n, 24.dp, 24.dp,
         dismissButton = { if (code.isEmpty()) TextButton({ end(false) }) { Text("Cancel") } })
 }
 
+/** The note at the top right when a new version is downloaded: install now, later, or close. */
+@Composable fun UpdateNote() {
+    val v = Updater.ready ?: return
+    if (Updater.dismissed) return
+    Row(Modifier.padding(10.dp).widthIn(max = 380.dp).clip(RoundedCornerShape(12.dp)).background(P.card).padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f, fill = false).padding(vertical = 8.dp)) {
+            Text("Rapid $v is ready", color = P.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text("Install the new version now?", color = P.dim, fontSize = 13.sp)
+        }
+        TextButton({ Updater.install() }) { Text("Install", color = P.accent, fontWeight = FontWeight.SemiBold) }
+        TextButton({ Updater.dismissed = true }) { Text("Later", color = P.dim) }
+    }
+}
+
 @Composable fun Notice() {
     val s = Ui.says ?: return
     LaunchedEffect(s) { kotlinx.coroutines.delay(if (s.action.isEmpty()) 2600 else 4500); if (Ui.says === s) Ui.says = null }
