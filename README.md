@@ -178,3 +178,14 @@ Last updated: 22 December 2026, version 0.1.1.
 - Tor (BSD) and wireproxy (ISC) ship with the app; their licences are in `resources/vpn`. "Tor" is a trademark of the Tor Project, which does not endorse this app.
 - yt-dlp and FFmpeg (GPL build) are fetched on first use from their official GitHub releases and checked before running.
 - Android: uBlock Origin and youtubedl-android are GPL 3, so the Android app as a whole must be offered under GPL 3 with its source. GeckoView is MPL 2.0.
+
+## Changelog
+
+### v0.1.2 (2026-12-25)
+- Security: the blocked and error/problem pages render an attacker-controlled URL from
+  their query string yet received the full IPC API; they are now limited to a
+  `go` / `http:continue` allowlist.
+- Security: fixed the navigation guard that treated an empty tab URL (a fresh
+  `about:blank` popup) as internal, which could let a blank popup reach `rapid://`,
+  `file://` or `chrome://`. Only a real `rapid://` URL is internal now.
+- typecheck + build + 22 unit tests green.
