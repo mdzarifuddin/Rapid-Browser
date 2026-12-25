@@ -347,6 +347,12 @@ function bookmarksChanged(c: Ctx) {
   for (const w of BrowserWin.all) if (w.ctx === c.win.ctx) { w.push(); w.uiSend('bookmarks'); w.tabs.forEach((t) => { if (t.url.startsWith('rapid://')) t.wc?.send('ui:event', 'bookmarks') }) }
 }
 
+// The blocked and error/problem pages render an attacker-chosen URL from their query
+// string, so even though they are rapid:// pages they must not reach the full API.
+// They only ever need to navigate, so they are limited to this tiny allowlist.
+const RESTRICTED_PAGE = /^rapid:\/\/(blocked|error|problem)(\/|\?|$)/i
+const RESTRICTED_OK = new Set(['go', 'http:continue'])
+
 /** Only the browser's own top-level rapid:// pages may call these. */
 export function registerIpc() {
   ipcMain.handle('rapid', (e, name: unknown, ...args: unknown[]) => {
@@ -354,6 +360,7 @@ export function registerIpc() {
     if (!f || f !== e.sender.mainFrame || !f.url.startsWith('rapid://')) throw new Error('Not allowed')
     const c = BrowserWin.byWebContents(e.sender.id)
     if (!c || typeof name !== 'string' || !Object.hasOwn(handlers, name)) throw new Error('Unknown request')
+    if (RESTRICTED_PAGE.test(f.url) && !RESTRICTED_OK.has(name)) throw new Error('Not allowed')
     return handlers[name](c, ...args)
   })
 }

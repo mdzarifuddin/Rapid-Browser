@@ -303,7 +303,12 @@ export class BrowserWin {
       if (response === 2) this.close(t.id)
     })
     const guard = (e: { url: string; preventDefault(): void }) => {
-      const internal = !wc.getURL() || wc.getURL().startsWith('rapid://')
+      // An empty URL (a fresh about:blank popup, before any load) is NOT trusted:
+      // only a real rapid:// page counts as internal. Treating empty as internal let
+      // a blank popup navigate itself to a rapid://, file:// or chrome:// URL and pick
+      // up the privileged internal surface. (App-initiated loadURL() does not fire
+      // will-navigate, so the browser's own rapid:// pages still load fine.)
+      const internal = wc.getURL().startsWith('rapid://')
       if (/^(rapid|file|chrome|devtools|view-source):/i.test(e.url) && !internal) e.preventDefault()
     }
     wc.on('will-navigate', guard)
